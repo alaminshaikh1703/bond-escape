@@ -29,6 +29,10 @@ export default function LocationFlipModal({ location, onClose }) {
   const [realIndex, setRealIndex] = useState(0);
   const [slideTick, setSlideTick] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isPausedByTap, setIsPausedByTap] = useState(false);
+
+  const isPaused = isDragging || isHovered || isPausedByTap;
 
   const trackIndexRef = useRef(hasMultiple ? 1 : 0);
   const animControlsRef = useRef(null);
@@ -49,6 +53,8 @@ export default function LocationFlipModal({ location, onClose }) {
     isInitialOpenRef.current = true;
     xPercent.jump(-startTrack * 100);
     setRealIndex(0);
+    setIsHovered(false);
+    setIsPausedByTap(false);
     setSlideTick((t) => t + 1);
   }, [location?.id, hasMultiple, xPercent]);
 
@@ -123,7 +129,7 @@ export default function LocationFlipModal({ location, onClose }) {
 
   // Auto-slide: First slide with text stays a full 2 seconds, then glides smoothly
   useEffect(() => {
-    if (!location || !hasMultiple || isDragging) return;
+    if (!location || !hasMultiple || isPaused) return;
 
     const delay =
       realIndex === 0
@@ -137,7 +143,7 @@ export default function LocationFlipModal({ location, onClose }) {
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [location?.id, hasMultiple, isDragging, realIndex, slideTick, paginate]);
+  }, [location?.id, hasMultiple, isPaused, realIndex, slideTick, paginate]);
 
   // Lock page & Lenis scroll and listen for keyboard navigation while open
   useEffect(() => {
@@ -165,11 +171,12 @@ export default function LocationFlipModal({ location, onClose }) {
     };
   }, [location, onClose, paginate]);
 
-  // Pointer swipe support
+  // Pointer swipe & tap-to-pause support
   const handlePointerDown = (e) => {
-    if (!hasMultiple) return;
     pointerStartXRef.current = e.clientX;
-    setIsDragging(true);
+    if (hasMultiple) {
+      setIsDragging(true);
+    }
   };
 
   const handlePointerUp = (e) => {
@@ -182,6 +189,9 @@ export default function LocationFlipModal({ location, onClose }) {
       paginate(1);
     } else if (deltaX > 45) {
       paginate(-1);
+    } else if (Math.abs(deltaX) <= 10 && hasMultiple) {
+      // Tap/click on image toggles pause so users can read or observe
+      setIsPausedByTap((prev) => !prev);
     }
   };
 
@@ -214,13 +224,26 @@ export default function LocationFlipModal({ location, onClose }) {
             exit={{ rotateY: 72, scale: 0.88, opacity: 0 }}
             transition={{ duration: 0.56, ease: SLIDE_EASE }}
             onClick={(e) => e.stopPropagation()}
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') setIsHovered(true);
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === 'mouse') setIsHovered(false);
+            }}
             style={{ backfaceVisibility: 'hidden' }}
             className="relative w-full max-w-[440px] sm:max-w-[680px] lg:max-w-[920px] h-[74dvh] max-h-[620px] sm:h-auto sm:aspect-[16/10] sm:max-h-[82vh] rounded-[16px] sm:rounded-[20px] overflow-hidden bg-[#061524] ring-1 ring-white/15 select-none"
           >
             {/* Top Bar Controls: Slide Counter + Close Button */}
             <div className="absolute top-3.5 left-3.5 right-3.5 sm:top-5 sm:left-5 sm:right-5 z-30 flex items-center justify-between pointer-events-none">
-              <div className="pointer-events-auto px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[11px] font-medium tracking-[0.2em] text-white/95 tabular-nums">
-                {String(realIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+              <div className="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[11px] font-medium tracking-[0.2em] text-white/95 tabular-nums">
+                <span>
+                  {String(realIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+                </span>
+                {hasMultiple && (isHovered || isPausedByTap) && (
+                  <span className="text-[9px] tracking-[0.18em] uppercase text-[#D4AF37]">
+                    • Paused
+                  </span>
+                )}
               </div>
 
               <button
