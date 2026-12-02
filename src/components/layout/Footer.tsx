@@ -474,16 +474,54 @@ export function Footer() {
             </a>
           </div>
 
-          {/* Center-Top: Giant Year + Stacked Date */}
-          <div className="flex items-center justify-center gap-6 sm:gap-8 py-6 lg:py-4">
-            <span className="text-6xl sm:text-7xl xl:text-[92px] font-light text-[#6B6259] tracking-tight leading-none select-none">
-              {dateInfo.year}
-            </span>
+          {/* Center-Top: Pinned Location Tag + Giant Year + Stacked Date */}
+          <div className="flex flex-col items-center justify-center py-6 lg:py-4">
+            {/* Hanging Pinned Location Tag */}
+            <div className="relative mb-4 sm:mb-5 inline-flex items-center px-4 py-1.5 bg-[#FAF8F4] border border-[#DFD9CE] rounded-[3px] shadow-[0_8px_18px_-6px_rgba(92,84,76,0.22)] origin-top-left -rotate-[2deg] hover:rotate-0 transition-transform duration-300 select-none">
+              {/* Corner Push-Pin */}
+              <span
+                aria-hidden="true"
+                className="absolute -top-2.5 -left-2 pointer-events-none drop-shadow-[0_2px_3px_rgba(60,52,44,0.35)]"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="-rotate-12"
+                >
+                  {/* Pin needle */}
+                  <path
+                    d="M12 14L11.2 22L12.8 14"
+                    fill="#5C544C"
+                  />
+                  {/* Pin collar / stem */}
+                  <path
+                    d="M9.5 11.5L14.5 11.5L13.4 14.5H10.6L9.5 11.5Z"
+                    fill="#8C6D3F"
+                  />
+                  {/* Pin head */}
+                  <circle cx="12" cy="8.5" r="4.5" fill="#6B6259" />
+                  <circle cx="10.6" cy="7.2" r="1.4" fill="#B8AFA3" opacity="0.75" />
+                </svg>
+              </span>
 
-            <div className="flex flex-col text-[#6B6259] text-base sm:text-lg xl:text-xl font-light leading-snug">
-              <span className="text-sm sm:text-base text-[#7D756C]">{dateInfo.weekday}</span>
-              <span>{dateInfo.dayOrdinal}</span>
-              <span>{dateInfo.month}</span>
+              <span className="pl-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-medium text-[#5C544C] whitespace-nowrap">
+                Christchurch, New Zealand
+              </span>
+            </div>
+
+            <div className="flex items-center justify-center gap-6 sm:gap-8">
+              <span className="text-6xl sm:text-7xl xl:text-[92px] font-light text-[#6B6259] tracking-tight leading-none select-none">
+                {dateInfo.year}
+              </span>
+
+              <div className="flex flex-col text-[#6B6259] text-base sm:text-lg xl:text-xl font-light leading-snug">
+                <span className="text-sm sm:text-base text-[#7D756C]">{dateInfo.weekday}</span>
+                <span>{dateInfo.dayOrdinal}</span>
+                <span>{dateInfo.month}</span>
+              </div>
             </div>
           </div>
 

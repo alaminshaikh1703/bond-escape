@@ -141,8 +141,8 @@ export function LuxuryMenuDrawer({
               </svg>
               <span className="font-serif text-xl sm:text-2xl text-[#FDFAF5] font-normal tracking-tight">
                 Bond Escape{" "}
-                <span className="text-[10px] tracking-widest uppercase font-sans font-medium text-amber-200/90 ml-1 px-1.5 py-0.5 rounded-full border border-amber-200/30 bg-amber-200/10">
-                  NZ
+                <span className="text-[10px] tracking-widest uppercase font-sans font-medium text-amber-200/90 ml-1 px-2 py-0.5 rounded-full border border-amber-200/30 bg-amber-200/10 whitespace-nowrap">
+                  New Zealand
                 </span>
               </span>
             </Link>
